@@ -1,0 +1,6 @@
+{
+  "system_prompt": "prompts/system.md",
+  "/api/ai/intent-interpret": "prompts/intent.md",
+  "/api/ai/safety-check": "prompts/safety.md",
+  "/api/ai/express-translate-v2": "prompts/express.md"
+}

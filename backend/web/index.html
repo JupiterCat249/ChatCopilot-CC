@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Copilot</title>
+<link rel="stylesheet" href="style.css?v=20260720a24">
+<link rel="stylesheet" href="cc.css?v=20260720a05">
+<link rel="stylesheet" href="knowledge.css?v=20260627u">
+<link rel="preload" as="image" href="avatars/cc-bg-bedroom.jpg">
+<link rel="preload" as="image" href="avatars/cc-neutral.png">
+</head>
+<body>
+
+<div id="ai-status-banner" class="ai-status-banner hidden"></div>
+<div id="app">
+  <nav id="navbar">
+    <img id="self-avatar" src="" alt="" title="个人档案" onclick="openSelfProfile()">
+    <button class="nav-btn active" data-page="chat" title="聊天">
+      <i class="icon icon-chat"></i>
+    </button>
+    <button class="nav-btn" data-page="memory" title="记忆管理">
+      <i class="icon icon-memory"></i>
+    </button>
+    <button class="nav-btn" data-page="cc-chat" title="CC">
+      <i class="icon icon-cc"></i>
+    </button>
+    <button class="nav-btn" data-page="settings" title="设置">
+      <i class="icon icon-settings"></i>
+    </button>
+    <button class="nav-btn" data-page="prompts" title="提示词">
+      <i class="icon icon-prompts"></i>
+    </button>
+    <button class="nav-btn" data-page="debug" title="日志">
+      <i class="icon icon-debug"></i>
+    </button>
+    <button class="nav-btn" data-page="about" title="关于">
+      <i class="icon icon-about"></i>
+    </button>
+    <div class="nav-spacer"></div>
+    <div id="nav-balance" class="nav-balance" title="API余额" onclick="loadBalance()">
+      <i class="icon icon-balance"></i>
+      <span id="nav-balance-text">—</span>
+    </div>
+    <div id="nav-balance-tip" class="nav-balance-tip" style="display:none"></div>
+    <button class="nav-btn" id="nav-tasks-btn" title="AI任务" onclick="toggleTaskPanel(event)">
+      <i class="icon icon-tasks"></i>
+      <span id="nav-tasks-dot" class="nav-dot" style="display:none;"></span>
+    </button>
+    <div id="conn-status" class="off" title="NapCat连接状态"></div>
+  </nav>
+
+  <aside id="conv-panel">
+    <div id="conv-search">
+      <div id="conv-search-wrap">
+        <i class="search-icon icon-search"></i>
+        <input type="text" placeholder="搜索" id="search-input">
+        <span id="search-clear" onclick="clearSearch()" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);color:var(--text-light);"><i class="close-icon" style="width:14px;height:14px;"></i></span>
+      </div>
+      <div id="conv-filter">
+        <span class="filter-btn active" data-filter="all" onclick="setConvFilter('all')">全部</span>
+        <span class="filter-btn" data-filter="private" onclick="setConvFilter('private')">好友</span>
+        <span class="filter-btn" data-filter="group" onclick="setConvFilter('group')">群聊</span>
+      </div>
+    </div>
+    <div id="conv-list"></div>
+  </aside>
+
+  <main id="chat-panel">
+    <div id="conn-bar">⚠️ NapCat未连接，消息收发已暂停 <a href="#" onclick="showNapcatHelp()">查看教程</a></div>
+    <div id="chat-view">
+      <div id="chat-empty">选择一个对话开始聊天</div>
+      <div id="chat-main-row" style="display:none">
+      <div id="chat-content" style="display:none; flex:1; flex-direction:column; min-height:0; position:relative; overflow:visible;">
+      <div id="chat-header">
+        <span id="chat-header-name">-</span>
+        <span id="chat-header-status" class="conv-user-status" style="display:none"></span>
+        <div class="header-spacer"></div>
+        <button class="chat-header-btn" id="btn-notify-all" data-action="notify-all" title="全部通知" style="display:none">
+          <i class="icon icon-bell"></i>
+        </button>
+        <button class="chat-header-btn" data-action="view-info" title="查看信息">
+          <i class="icon icon-user"></i>
+        </button>
+        <button class="chat-header-btn" data-action="conv-memory" title="对话记忆">
+          <i class="icon icon-memory"></i>
+        </button>
+        <button class="chat-header-btn" id="btn-ai-listen" data-action="ai-listen" onclick="toggleAIListen()" title="自动记忆整理">
+          <i class="icon icon-memory-auto"></i>
+        </button>
+      </div>
+      <div id="chat-messages">
+        <button id="scroll-to-bottom" title="回到最新" onclick="scrollToBottom()">
+          <i class="scroll-icon icon-chevron-down"></i>
+        </button>
+      </div>
+      <div id="chat-input-panel">
+        <!-- @成员面板 -->
+        <div id="at-panel" style="display:none;">
+          <div id="at-panel-list"></div>
+        </div>
+        <!-- 表情面板 -->
+        <div id="face-panel" style="display:none;">
+          <div id="face-panel-grid"></div>
+        </div>
+        <div id="poke-panel">
+          <div id="poke-panel-title">选择戳一戳的对象</div>
+          <div id="poke-panel-list"></div>
+        </div>
+        <div id="reply-bar">
+          <span id="reply-bar-text">回复</span>
+          <span id="reply-bar-close" onclick="cancelReply()"><i class="close-icon" style="width:14px;height:14px;"></i></span>
+        </div>
+        <div id="chat-toolbar">
+          <button class="toolbar-btn" tabindex="-1" onmousedown="event.preventDefault()" title="表情" onclick="toggleFacePanel()">
+            <i class="toolbar-icon icon-smile"></i>
+          </button>
+          <button class="toolbar-btn" tabindex="-1" onmousedown="event.preventDefault()" title="戳一戳" onclick="sendPoke()">
+            <i class="toolbar-icon icon-hand"></i>
+          </button>
+          <button class="toolbar-btn" tabindex="-1" onmousedown="event.preventDefault()" title="文件" onclick="pickFile()">
+            <i class="toolbar-icon icon-paperclip"></i>
+          </button>
+          <button class="toolbar-btn" tabindex="-1" onmousedown="event.preventDefault()" title="图片/GIF" onclick="pickImage()">
+            <i class="toolbar-icon icon-image"></i>
+          </button>
+          <div class="toolbar-spacer"></div>
+          <button class="toolbar-btn" tabindex="-1" onmousedown="event.preventDefault()" title="对话辅助" onclick="showAssist()">
+            <!-- AI辅助：灯泡/洞察 -->
+            <i class="toolbar-icon icon-bulb"></i>
+          </button>
+        </div>
+        <div id="send-preview"></div>
+        <div id="assist-bar">
+          <div class="assist-bar-header">
+            <span>对话辅助</span>
+            <button class="assist-bar-close" onclick="closeAssistBar()"><i class="close-icon"></i></button>
+          </div>
+          <div class="assist-bar-body" id="assist-bar-body">
+            <div class="assist-bar-loading" id="assist-loading">分析中...</div>
+          </div>
+        </div>
+        <div id="chat-editor" contenteditable="true" data-placeholder="输入消息..." onkeydown="handleEditorKey(event)"></div>
+        <div id="chat-send-row">
+          <span id="send-hint">Enter发送 · Shift+Enter换行</span>
+          <button id="send-btn" onclick="sendMessage()">
+            发送
+            <i class="send-icon icon-send"></i>
+          </button>
+        </div>
+      </div>
+      <!-- 多选操作栏（替代输入面板） -->
+      <div id="multi-select-bar" style="display:none;">
+        <span id="multi-select-count">已选 0 条</span>
+        <button onclick="multiForward()" title="逐条转发选中消息">逐条转发</button>
+        <button onclick="multiMergeForward()" title="合并转发选中消息">合并转发</button>
+        <button onclick="cancelMultiSelect()" title="取消多选">取消</button>
+      </div>
+    </div>
+    </div><!-- end chat-main-row -->
+    </div><!-- end chat-view -->
+    <div id="page-content"></div>
+  </main>
+</div>
+
+<div id="img-viewer" onclick="closeImageViewer()">
+  <img id="img-viewer-img" src="" alt="">
+</div>
+<input type="file" id="file-picker" style="display:none" onchange="handleFilePick(event)" title="选择文件">
+<input type="file" id="image-picker" style="display:none" accept="image/*" onchange="handleImagePick(event)" title="选择图片">
+
+<!-- 右键菜单 -->
+<div id="msg-context-menu" style="display:none;">
+  <div class="ctx-item" onclick="ctxReply()">回复</div>
+  <div class="ctx-item" onclick="ctxPoke()">戳一戳</div>
+  <div class="ctx-item" id="ctx-recall" onclick="ctxRecall()">撤回</div>
+  <div class="ctx-item" onclick="ctxCopy()">复制</div>
+  <div class="ctx-item" id="ctx-add-face" onclick="ctxAddFace()">添加到表情</div>
+  <div class="ctx-item" onclick="ctxForward()">转发</div>
+  <div class="ctx-item" onclick="ctxMultiSelect()">多选</div>
+</div>
+
+<!-- 转发联系人选择弹窗 -->
+<div id="forward-modal" style="display:none;">
+  <div class="modal-overlay" onclick="closeForwardModal()"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <span>转发给</span>
+      <span class="modal-close" onclick="closeForwardModal()"><i class="close-icon"></i></span>
+    </div>
+    <input id="forward-search" type="text" placeholder="搜索联系人/群聊" oninput="filterForwardList()" title="搜索联系人/群聊">
+    <div id="forward-selected-bar"></div>
+    <div id="forward-list"></div>
+    <div id="forward-confirm-bar">
+      <button class="forward-confirm-btn" id="forward-confirm-btn" onclick="confirmForward()" disabled>确认转发</button>
+    </div>
+  </div>
+</div>
+
+<!-- 个人/群聊信息弹窗 -->
+<div id="profile-modal" style="display:none;">
+  <div class="profile-overlay" onclick="closeProfileModal()"></div>
+  <div class="profile-card" id="profile-card-primary" onclick="event.stopPropagation()">
+    <div class="profile-card-inner">
+      <div id="profile-content"></div>
+    </div>
+  </div>
+  <div class="profile-card" id="profile-card-sub" style="display:none;" onclick="event.stopPropagation()">
+    <div class="profile-card-inner">
+      <div id="profile-content-sub"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 记忆详情模态窗 -->
+<div id="memory-modal">
+  <div class="profile-overlay" onclick="closeMemoryModal()"></div>
+  <div class="profile-card" onclick="event.stopPropagation()">
+    <div class="profile-card-inner">
+      <div id="memory-modal-content"></div>
+    </div>
+  </div>
+</div>
+
+<script src="js/state.js?v=20260613"></script>
+<script src="js/i18n.js?v=20260720a07"></script>
+<script src="js/temp_conv.js?v=20260613"></script>
+<script src="js/cache.js?v=20260613"></script>
+<script src="js/utils.js?v=20260628w02"></script>
+<script src="js/network.js?v=20260716b02"></script>
+<script src="js/conv.js?v=20260720a03"></script>
+<script src="js/msg.js?v=20260613"></script>
+<script src="js/input.js?v=20260720a05"></script>
+<script src="js/main.js?v=20260720a02"></script>
+<script src="js/menus.js?v=20260720a01"></script>
+<script src="js/ai-core.js?v=20260720a06"></script>
+<script src="js/music.js?v=20260627w27"></script>
+<script src="js/ai-memory.js?v=20260720a19"></script>
+<script src="js/ai-knowledge.js?v=20260720a02"></script>
+<script src="js/ai-agent.js?v=20260720a07"></script>
+<script src="js/ai-debug.js?v=20260720a14"></script>
+<script src="js/ai-theme.js?v=20260614b"></script>
+<script src="js/bootstrap.js?v=20260613"></script>
+<!-- 前端源码直接在 js/ 目录中编辑 -->
+</body>
+</html>

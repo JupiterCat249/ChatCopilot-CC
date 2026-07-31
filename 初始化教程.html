@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chat Copilot 环境配置指南</title>
+<style>
+  :root {
+    --bg: #fdedcd;
+    --card-bg: #FFFFFF;
+    --text: #3D3226;
+    --text-secondary: #8C7B6A;
+    --primary: #FF9500;
+    --primary-light: #FFF3E0;
+    --border: #E8E0D5;
+    --radius: 12px;
+    --shadow: 0 2px 8px rgba(61,50,38,0.08);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 40px 20px;
+  }
+  .container { max-width: 720px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  header p {
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  .section {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .section h2 {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section h2::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 20px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+  .section h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin: 20px 0 10px;
+    color: var(--text);
+  }
+  .section h3:first-of-type { margin-top: 0; }
+  .section img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 12px auto 16px;
+    border-radius: 8px;
+  }
+
+  ol, ul { padding-left: 20px; }
+  li {
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+  li:last-child { margin-bottom: 0; }
+  ul li { margin-bottom: 6px; }
+
+  code {
+    background: var(--bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+    font-size: 13px;
+    color: #E65100;
+  }
+  .cmd-block {
+    background: #2D2420;
+    color: #FBF7F0;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+    font-size: 13px;
+    margin: 8px 0 16px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+  .note {
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13px;
+    color: #E65100;
+    margin: 16px 0;
+  }
+  .note strong { color: var(--text); }
+  a {
+    color: var(--primary);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  a:hover { text-decoration: underline; }
+
+  kbd {
+    display: inline-block;
+    background: #F5F0E8;
+    border: 1px solid #D5CCC0;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-family: var(--font);
+    font-size: 12px;
+    color: var(--text);
+    box-shadow: 0 1px 0 #D5CCC0;
+    margin: 0 2px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-secondary);
+    font-size: 13px;
+  }
+
+  @media (max-width: 600px) {
+    body { padding: 20px 12px; }
+    .section { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<header>
+  <h1>Chat Copilot 环境配置指南</h1>
+  <p>首次使用前请按顺序完成以下配置 · v0.4 公测版</p>
+</header>
+
+<!-- NapCat 初始化 -->
+<div class="section">
+  <h2>第一步：安装与配置NapCatQQ Desktop</h2>
+  <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">Chat Copilot本身不直接连QQ，它通过NapCat收发QQ消息。NapCat是开源软件，负责在QQ和ChatCopilot之间搭桥。</p>
+  <h3>安装</h3>
+  <ol>
+    <li>双击项目文件夹内的<code>NapCatQQ-Desktop-3.0.0-x64</code>安装包（安装路径自选）</li>
+    <li>打开NapCat Desktop，点击左上角进入<strong>组件</strong>页面，根据指引安装NapCatQQ与QQ客户端</li>
+  </ol>
+  <img src = "教程参考图/napcat-component.jpg">
+
+  <h3>创建 Bot</h3>
+  <ol start="3">
+    <li>点击左上角进入<strong>Bot</strong>页面，点击右下角 + 号创建Bot</li>
+    <li>在Bot的身份设置输入<strong>自己的QQ号</strong>，保存</li>
+    <li>在Bot的连接设置创建两个服务器，清空token并保存设置：
+      <ul style="margin-top:8px;">
+        <li><strong>WebSocket 服务器</strong>：端口 <code>3001</code>，勾选"上报自身消息"</li>
+        <li><strong>HTTP 服务器</strong>：端口 <code>3000</code></li>
+      </ul>
+    </li>
+    <li>启动Bot即可连接NapCat，让程序接收来自QQ的消息</li>
+  </ol>
+  <img src = "教程参考图/napcat-bot.jpg">
+  <img src = "教程参考图/napcat-create.jpg">
+  <img src = "教程参考图/napcat-server.jpg">
+
+  <div class="note">
+    <strong>⚠️ 注意</strong>：两个端口（3000、3001）不能被其他程序占用。如果启动失败，检查是否有程序占用了这些端口。
+  </div>
+</div>
+
+<!-- 启动 -->
+<div class="section">
+  <h2>第二步：启动 Chat Copilot</h2>
+  <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">准备好NapCat后就可以正式启动 Chat Copilot。以后日常使用也只需要这一步。</p>
+  <h3>日常使用</h3>
+  <ol>
+    <li>确认 NapCat Desktop 中 Bot 已启动，并且 HTTP <code>3000</code>、WebSocket <code>3001</code> 两个服务器都已启用。</li>
+    <li>启动 Bot 时如果遇到配置冲突弹窗，选择<strong>保留本地配置</strong>，再点击“应用并启动”。</li>
+    <li>双击项目根目录下的 <code>start.cmd</code> 启动 Chat Copilot。首次启动会自动检查 Python、尝试安装 Python 3.12、安装 Python 依赖，后端启动数秒后会自动打开浏览器页面</li>
+  <img src = "教程参考图/cc-backend.jpg">
+  </ol>
+  <div class="note">
+    如果 <code>start.cmd</code> 提示无法自动安装 Python，请前往 <a href="https://www.python.org/downloads/" target="_blank">python.org/downloads</a> 下载 Python 3.12，运行安装程序务必勾选 "Add Python to PATH"。
+  </ol>
+  </div>
+</div>
+
+<!-- AI 功能 -->
+<div class="section">
+  <h2>第三步：配置 AI 功能（可选）</h2>
+  <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">AI 功能是 Chat Copilot 的核心亮点，可以帮你分析对话、推荐回复、整理关系记忆，并通过 CC 页面进行独立对话。AI 调用需要服务商 API Key，按服务商规则计费；不配置 API Key 时，基础 QQ 聊天仍可正常使用。</p>
+  <ol>
+    <li>登陆 deepseek API 平台 https://platform.deepseek.com/top_up 充值 (10块够用)。
+    <li>切换到 API Keys页面，创建API Key。
+    <li>从ChatCopilot左侧导航栏进入<strong>设置</strong>页面，添加 AI 服务商（deepseek）。</li>
+    <li>在服务商配置中填写之前创建的 API Key 即可。</li>
+  </ol>
+  <img src = "教程参考图/api-charge.jpg">
+  <img src = "教程参考图/api-key.jpg">
+  <img src = "教程参考图/cc-settings.jpg">
+  <ol>
+    <li>AI功能包括【沟通辅助】【CC对话】和【记忆整理】，每次使用都会微量消耗对应AI服务商的账号资金。</li>
+    <li><strong>沟通辅助</strong>位于聊天输入区右侧，可读取当前会话、知识卡片和相关联系人记忆，生成意图理解与回复建议。</li>
+    <li><strong>自动记忆整理</strong>位于聊天页顶部，可按会话开启。开启后，程序会同步当前会话消息，并在达到阈值时自动整理联系人或群聊记忆。</li>
+    <li><strong>记忆管理</strong>页面可以查看和编辑用户记忆、联系人/群聊记忆与知识卡片，也可以手动触发记忆整理或清空指定会话记忆。</li>
+  </ol>
+  <img src = "教程参考图/cc-chat.jpg">
+  <img src = "教程参考图/cc-memory.jpg">
+</div>
+
+<!-- 记忆与存档 -->
+<div class="section">
+  <h2>第四步：了解记忆与存档</h2>
+  <p style="font-size:13px; color:var(--text-secondary); margin-bottom:14px;">Chat Copilot 的记忆系统是本地存储的。理解它的位置，有助于备份、升级和排查问题。</p>
+  <ol>
+    <li>【用户记忆】【联系人记忆】等基础信息需要用户手动填写，【知识卡片】【语言样本】会在AI整理记忆时更新，也支持手动编辑。
+    <li>记忆和运行数据主要保存在 <code>backend/cache/</code>。其中 <code>ai_memories/</code> 保存用户、联系人和群聊记忆，<code>knowledge/</code> 保存知识卡片，<code>msg_cache/</code> 保存消息缓存，<code>debug/</code> 保存 AI 调试日志。</li>
+    <li><code>cache</code> 可以理解为本地存档。更新 Chat Copilot 版本时，只要记忆系统结构没有大改，保留 <code>backend/cache/</code> 就可以继续使用原有记忆。</li>
+    <li>提示词在<code>prompts/</code>文件夹，与<code>cache</code>储存的信息无关。</li>
+  </ol>
+</div>
+
+<!-- 注意事项 -->
+<div class="section">
+  <h2>注意事项</h2>
+  <ul>
+    <li>NapCat与QQ版本不兼容可能导致部分功能无法正常使用</li>
+    <li>NapCat历史消息最多拉取约 200 条，更早的消息无法获取</li>
+    <li>戳一戳消息仅在程序运行期间接收，无法加载历史互动</li>
+    <li>合并转发中的内层转发消息无法展开（NapCat 协议限制）</li>
+    <li>合并转发中可能缺少自己发送的消息（NapCat API 限制）</li>
+    <li>自动记忆整理只在对应会话开启后生效；手动整理可在记忆管理页或 CC 页面触发</li>
+    <li>修改提示词后，如果 AI 返回格式异常，可到日志页面查看实际上传内容和模型返回</li>
+    <li>升级或迁移前建议备份 <code>backend/cache/</code>，这相当于本地记忆存档</li>
+  </ul>
+</div>
+
+<footer>
+  <p>Chat Copilot v0.4 · 开发者：木星猫 Jupiter · Warm Minimalism</p>
+  <p style="margin-top:4px;">QQ：1710853107</p>
+</footer>
+
+</div>
+
+</body>
+</html>
